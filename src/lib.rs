@@ -24,6 +24,8 @@
 //!    high-frequency detail the accumulation blurred away from the local
 //!    Laplacian and adds a scaled version back.
 
+pub mod temporal2;
+
 /// RGB image, f32 linear values, row-major.
 #[derive(Clone, Debug)]
 pub struct Image {
