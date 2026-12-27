@@ -78,6 +78,19 @@ Sister replacement repos live under
 [github.com/realkevonporter](https://github.com/realkevonporter) with the
 `sevyn-` prefix.
 
+## Round 2 (2026-12-27): reactive masks, variance clipping, artifact metrics
+
+`src/temporal2.rs` — original FSR-3.1-*class* history management (no FSR/DLSS
+code copied): reactive masks from depth/motion/transparency, variance (AABB)
+clipping of history against the current neighbourhood, luminance-disocclusion
+rejection, and ghosting/fizzle metrics. Moving-bar benchmark (identical
+reconstructed frames, only history management differs): PSNR 18.01 -> 22.33 dB,
+ghosting error in the vacated region 0.1203 -> 0.00572 (21x less), scene cut
+rejected in one frame. **Trailing, honestly:** static-region fizzle rose
+0.00022 -> 0.00077 (variance clipping injects some current-frame jitter;
+absolute level still <0.001), and there is still no trained neural stage —
+that remains a GPU-hours spending decision. 10 tests.
+
 ## License
 
 GPL-3.0-or-later. See [LICENSE](LICENSE). Adopted open libraries keep
