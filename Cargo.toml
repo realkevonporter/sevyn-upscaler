@@ -1,0 +1,8 @@
+[package]
+name = "sevyn-upscaler"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Open temporal upscaler: jittered temporal accumulation with history rejection and a residual predictor. CPU reference implementation; WGSL mirror in shaders/."
+
+[dependencies]

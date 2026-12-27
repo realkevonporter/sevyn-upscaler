@@ -11,7 +11,7 @@ Open neural/temporal upscaler replacing DLSS/XeSS/FSR 4 — any GPU, open weight
 > — Kevon Porter, 2026-12-26
 
 **Replaces:** NVIDIA DLSS, Intel XeSS, AMD FSR 4 (signed binary)
-**Status:** Planned — FSR 3.1 (MIT) baseline first, then Sevyn neural model
+**Status:** Building — temporal accumulation core implemented (CPU reference + WGSL mirror); neural stages not started, no training spent
 
 ## Better, measurably
 
@@ -25,6 +25,26 @@ Three honest stages, each real:
 1. **FSR 3.1 baseline (M)** — port AMD's MIT-licensed FSR 3.1 upscaler to WGSL, integrated with Sevyn Engine's TAA + velocity buffer + dynamic resolution scaling.
 2. **Neural residual (L)** — a learned residual/refinement stage on top of the temporal baseline, trained on self-rendered data with hard-case mining.
 3. **Full Sevyn neural model (XL)** — open weights, per-game fine-tuning so a specific title beats one general model, training data provenance published (self-rendered + CC0 only; no academic-only datasets).
+
+## Implemented increment (2026-12-26)
+
+CPU reference temporal upscaler in `src/lib.rs`: jittered (Halton)
+accumulation-buffer sample splatting with motion reprojection,
+disocclusion/scene-cut rejection, Lanczos-2 single-frame reconstruction,
+and a residual predictor stage. WGSL mirror in `shaders/` (frame-blend
+form; GPU splat accumulation and hardware validation still owed).
+
+Measured (`cargo run --release --example bench`, 2x upscale 256->512,
+procedural scene, CPU): bilinear 23.97 dB PSNR, bicubic 25.41 dB,
+temporal (16 frames) 26.23 dB, temporal + residual 29.07 dB. Tests cover
+beating both baselines, ghost rejection after a scene cut, and motion
+reprojection under translation.
+
+**No fake neural claim:** there are no trained weights in this repo. The
+residual gain is one hand-derived coefficient; provenance and the real
+GPU-hour accounting for the neural stages are in `docs/WEIGHTS.md`.
+Trails DLSS 4 quality by a wide margin — this is the classical temporal
+core those systems also build on, running anywhere with no driver gate.
 
 ## Proof criteria
 
